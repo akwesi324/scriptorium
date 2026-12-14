@@ -98,12 +98,33 @@ export default function App() {
     </TouchableOpacity>
   );
 
+  const renderGroupedWorks = (works: Work[]) => {
+    const freeWorks = works.filter((w) => w.isFree);
+    const paidWorks = works.filter((w) => !w.isFree);
+    return (
+      <View style={{ gap: 10 }}>
+        {freeWorks.length > 0 && (
+          <View style={{ gap: 8 }}>
+            <Text style={styles.groupHeader}>Free Public-Domain Editions ({freeWorks.length})</Text>
+            {freeWorks.map(renderWorkCard)}
+          </View>
+        )}
+        {paidWorks.length > 0 && (
+          <View style={{ gap: 8 }}>
+            <Text style={styles.groupHeader}>Paid Critical & Annotated Editions ({paidWorks.length})</Text>
+            {paidWorks.map(renderWorkCard)}
+          </View>
+        )}
+      </View>
+    );
+  };
+
   const readerColors =
     readerTheme === 'light'
       ? { bg: '#FFFFFF', fg: '#1C1917' }
       : readerTheme === 'sepia'
       ? { bg: '#F4ECD8', fg: '#3B2F23' }
-      : { bg: '#14171A', fg: '#F8FAFC' };
+      : { bg: '#1A120E', fg: '#FAF3E8' };
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -139,14 +160,14 @@ export default function App() {
             {searchResults ? (
               <View style={{ gap: 10 }}>
                 <Text style={styles.sectionTitle}>Results ({searchResults.length})</Text>
-                {searchResults.map(renderWorkCard)}
+                {renderGroupedWorks(searchResults)}
               </View>
             ) : (
               shelves.map((s) => (
                 <View key={s.id} style={{ gap: 8 }}>
                   <Text style={styles.sectionTitle}>{s.title}</Text>
                   <Text style={styles.muted}>{s.subtitle}</Text>
-                  {s.works.map(renderWorkCard)}
+                  {renderGroupedWorks(s.works)}
                 </View>
               ))
             )}
@@ -178,7 +199,7 @@ export default function App() {
                   ))}
                 </View>
               </View>
-              {selectedAuthor.works.map(renderWorkCard)}
+              {renderGroupedWorks(selectedAuthor.works)}
             </View>
           ) : (
             <View style={{ gap: 10 }}>
@@ -396,33 +417,34 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#14171A' },
-  header: { backgroundColor: '#14171A', padding: 14, borderBottomWidth: 1, borderBottomColor: '#10B981', alignItems: 'center' },
-  brand: { color: '#FFFFFF', fontSize: 20, fontWeight: '900', letterSpacing: 3 },
-  sub: { color: '#A7F3D0', fontSize: 11, marginTop: 2 },
-  body: { flex: 1, backgroundColor: '#14171A' },
-  sectionTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
-  card: { backgroundColor: '#1B1F24', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#2A3038', gap: 6 },
+  safe: { flex: 1, backgroundColor: '#1A120E' },
+  header: { backgroundColor: '#1A120E', padding: 14, borderBottomWidth: 1, borderBottomColor: '#DFBE8F', alignItems: 'center' },
+  brand: { color: '#F7E7CE', fontSize: 20, fontWeight: '900', letterSpacing: 3 },
+  sub: { color: '#D1BFA9', fontSize: 11, marginTop: 2 },
+  body: { flex: 1, backgroundColor: '#1A120E' },
+  sectionTitle: { color: '#F7E7CE', fontSize: 18, fontWeight: '800' },
+  groupHeader: { color: '#E6C9A2', fontSize: 14, fontWeight: '800', marginTop: 6, marginBottom: 2 },
+  card: { backgroundColor: '#261B15', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#3E2D23', gap: 6 },
   spine: { height: 4, borderRadius: 4, marginBottom: 4 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   searchRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  badge: { color: '#10B981', fontSize: 11, fontWeight: '800' },
-  price: { color: '#00E676', fontWeight: '800', fontSize: 13 },
-  workTitle: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
-  muted: { color: '#CBD5E1', fontSize: 12 },
-  bodyText: { color: '#E2E8F0', fontSize: 13, lineHeight: 19 },
-  input: { backgroundColor: '#14171A', borderWidth: 1, borderColor: '#2A3038', borderRadius: 8, padding: 10, color: '#FFFFFF' },
-  btn: { backgroundColor: '#10B981', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
-  btnText: { color: '#0B1410', fontWeight: '800', fontSize: 12 },
-  btnSecondary: { backgroundColor: '#1B1F24', borderWidth: 1, borderColor: '#2A3038', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8, alignItems: 'center' },
-  btnSecondaryText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
-  pill: { backgroundColor: '#14171A', borderWidth: 1, borderColor: '#2A3038', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
-  pillActive: { backgroundColor: '#10B981', borderColor: '#10B981' },
-  pillText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-  tabBar: { flexDirection: 'row', backgroundColor: '#1B1F24', borderTopWidth: 1, borderColor: '#2A3038' },
+  badge: { color: '#F7E7CE', fontSize: 11, fontWeight: '800' },
+  price: { color: '#E6C9A2', fontWeight: '800', fontSize: 13 },
+  workTitle: { color: '#FAF3E8', fontSize: 16, fontWeight: '700' },
+  muted: { color: '#D1BFA9', fontSize: 12 },
+  bodyText: { color: '#EFE4D4', fontSize: 13, lineHeight: 19 },
+  input: { backgroundColor: '#1A120E', borderWidth: 1, borderColor: '#3E2D23', borderRadius: 8, padding: 10, color: '#FAF3E8' },
+  btn: { backgroundColor: '#DFBE8F', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
+  btnText: { color: '#1A120E', fontWeight: '800', fontSize: 12 },
+  btnSecondary: { backgroundColor: '#261B15', borderWidth: 1, borderColor: '#3E2D23', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8, alignItems: 'center' },
+  btnSecondaryText: { color: '#F7E7CE', fontWeight: '700', fontSize: 12 },
+  pill: { backgroundColor: '#1A120E', borderWidth: 1, borderColor: '#3E2D23', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  pillActive: { backgroundColor: '#DFBE8F', borderColor: '#DFBE8F' },
+  pillText: { color: '#FAF3E8', fontSize: 11, fontWeight: '700' },
+  tabBar: { flexDirection: 'row', backgroundColor: '#261B15', borderTopWidth: 1, borderColor: '#3E2D23' },
   tabItem: { flex: 1, paddingVertical: 12, alignItems: 'center' },
-  tabActive: { borderTopWidth: 3, borderTopColor: '#00E676' },
-  tabText: { color: '#94A3B8', fontSize: 11, fontWeight: '800' },
-  tabTextActive: { color: '#FFFFFF' },
+  tabActive: { borderTopWidth: 3, borderTopColor: '#F7E7CE' },
+  tabText: { color: '#A6907A', fontSize: 11, fontWeight: '800' },
+  tabTextActive: { color: '#F7E7CE' },
 });

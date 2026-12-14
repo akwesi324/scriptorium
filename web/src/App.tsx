@@ -156,6 +156,27 @@ export default function App() {
     </div>
   );
 
+  const renderGroupedWorks = (works: Work[]) => {
+    const freeWorks = works.filter((w) => w.isFree);
+    const paidWorks = works.filter((w) => !w.isFree);
+    return (
+      <>
+        {freeWorks.length > 0 && (
+          <div>
+            <h3 className="group-title">Free Public-Domain Editions ({freeWorks.length})</h3>
+            <div className="grid">{freeWorks.map(renderWorkCard)}</div>
+          </div>
+        )}
+        {paidWorks.length > 0 && (
+          <div>
+            <h3 className="group-title">Paid Critical & Annotated Editions ({paidWorks.length})</h3>
+            <div className="grid">{paidWorks.map(renderWorkCard)}</div>
+          </div>
+        )}
+      </>
+    );
+  };
+
   return (
     <div>
       <header className="topbar">
@@ -213,7 +234,7 @@ export default function App() {
                 <div className="shelf-header">
                   <h2>Search Results ({searchResults.length})</h2>
                 </div>
-                <div className="grid">{searchResults.map(renderWorkCard)}</div>
+                {renderGroupedWorks(searchResults)}
               </section>
             ) : (
               shelves.map((shelf) => (
@@ -222,7 +243,7 @@ export default function App() {
                     <h2>{shelf.title}</h2>
                     <p className="muted">{shelf.subtitle}</p>
                   </div>
-                  <div className="grid">{shelf.works.map(renderWorkCard)}</div>
+                  {renderGroupedWorks(shelf.works)}
                 </section>
               ))
             )}
@@ -249,7 +270,7 @@ export default function App() {
                   ))}
                 </div>
               </div>
-              <div className="grid">{selectedAuthor.works.map(renderWorkCard)}</div>
+              {renderGroupedWorks(selectedAuthor.works)}
             </div>
           ) : (
             <div className="grid">
@@ -275,9 +296,7 @@ export default function App() {
               <h2>Unseen & Newly Digitized Works</h2>
               <p className="muted">Rare Patristic scholia and Puritan Oxford lectures with manuscript provenance</p>
             </div>
-            <div className="grid">
-              {shelves.find((s) => s.id === 'unseen')?.works.map(renderWorkCard)}
-            </div>
+            {renderGroupedWorks(shelves.find((s) => s.id === 'unseen')?.works || [])}
           </section>
         )}
 
