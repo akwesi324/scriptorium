@@ -1,0 +1,428 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Alert,
+  Linking,
+  Modal,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { api, getApiBaseUrl, setApiBaseUrl, setAuthToken } from './src/api';
+import { Author, Shelf, StudyNote, User, Work, WorkDetailResponse } from './src/types';
+
+type Tab = 'storefront' | 'authors' | 'library' | 'account';
+type ReaderTheme = 'light' | 'sepia' | 'dark';
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('storefront');
+  const [user, setUser] = useState<User | null>(null);
+  const [shelves, setShelves] = useState<Shelf[]>([]);
+  const [authors, setAuthors] = useState<Author[]>([]);
+  const [selectedAuthor, setSelectedAuthor] = useState<{ author: Author; works: Work[] } | null>(null);
+  const [authorTypeFilter, setAuthorTypeFilter] = useState('');
+  const [library, setLibrary] = useState<Work[]>([]);
+  const [cart, setCart] = useState<{ items: Work[]; totalDisplay: string }>({ items: [], totalDisplay: '$0.00' });
+  const [query, setQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<Work[] | null>(null);
+
+  const [detail, setDetail] = useState<WorkDetailResponse | null>(null);
+  const [readerOpen, setReaderOpen] = useState(false);
+  const [chapterNum, setChapterNum] = useState(1);
+  const [readerTheme, setReaderTheme] = useState<ReaderTheme>('sepia');
+  const [fontSize, setFontSize] = useState(16);
+  const [notes, setNotes] = useState<StudyNote[]>([]);
+  const [quote, setQuote] = useState('');
+  const [noteText, setNoteText] = useState('');
+
+  const [apiUrl, setApiUrl] = useState(getApiBaseUrl());
+  const [email, setEmail] = useState('scholar@scriptorium.org');
+  const [password, setPassword] = useState('grace1517');
+
+  const loadData = useCallback(async () => {
+    try {
+      const [sf, au] = await Promise.all([api.storefront(), api.authors()]);
+      setShelves(sf.shelves);
+      setAuthors(au);
+      if (user) {
+        const [lib, c] = await Promise.all([api.library(), api.cart()]);
+        setLibrary(lib);
+        setCart(c);
+      }
+    } catch (e: any) {
+      Alert.alert('Connection', e?.message || 'Unable to connect to Scriptorium API.');
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const openWork = async (id: number) => {
+    const res = await api.workDetail(id);
+    setDetail(res);
+    setReaderOpen(false);
+    if (user) {
+      const [p, n] = await Promise.all([api.getProgress(id), api.getNotes(id)]);
+      setChapterNum(p.chapter_number || 1);
+      setNotes(n);
+    } else {
+      setChapterNum(1);
+      setNotes([]);
+    }
+  };
+
+  const openExternalReader = async (workId: number, format: 'pdf' | 'epub', readerName: string) => {
+    const url = api.downloadUrl(workId, format);
+    try {
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert('External Reader', `Download ${format.toUpperCase()} from ${url} and open with ${readerName}.`);
+    }
+  };
+
+  const renderWorkCard = (w: Work) => (
+    <TouchableOpacity key={w.id} style={styles.card} onPress={() => openWork(w.id)}>
+      <View style={[styles.spine, { backgroundColor: w.cover_accent }]} />
+      <View style={styles.rowBetween}>
+        <Text style={styles.badge}>{w.work_type}{w.isUnseen ? ' • Unseen' : ''}</Text>
+        <Text style={styles.price}>{w.priceDisplay}</Text>
+      </View>
+      <Text style={styles.workTitle}>{w.title}</Text>
+      <Text style={styles.muted}>{w.author_name} ({w.lifespan})</Text>
+      <Text style={styles.muted}>Scripture: {w.scripture_refs}</Text>
+    </TouchableOpacity>
+  );
+
+  const readerColors =
+    readerTheme === 'light'
+      ? { bg: '#FFFFFF', fg: '#1C1917' }
+      : readerTheme === 'sepia'
+      ? { bg: '#F4ECD8', fg: '#3B2F23' }
+      : { bg: '#14171A', fg: '#F8FAFC' };
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar style="light" />
+      <View style={styles.header}>
+        <Text style={styles.brand}>SCRIPTORIUM</Text>
+        <Text style={styles.sub}>Puritan & Patristic Library • Online Synced</Text>
+      </View>
+
+      <ScrollView style={styles.body} contentContainerStyle={{ padding: 14, gap: 14 }}>
+        {tab === 'storefront' && (
+          <>
+            <View style={styles.searchRow}>
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                placeholder='Search "Romans 8", "Owen"...'
+                placeholderTextColor="#94A3B8"
+                value={query}
+                onChangeText={setQuery}
+              />
+              <TouchableOpacity
+                style={styles.btn}
+                onPress={async () => {
+                  if (!query.trim()) { setSearchResults(null); return; }
+                  const r = await api.search(query.trim());
+                  setSearchResults(r.results);
+                }}
+              >
+                <Text style={styles.btnText}>Search</Text>
+              </TouchableOpacity>
+            </View>
+
+            {searchResults ? (
+              <View style={{ gap: 10 }}>
+                <Text style={styles.sectionTitle}>Results ({searchResults.length})</Text>
+                {searchResults.map(renderWorkCard)}
+              </View>
+            ) : (
+              shelves.map((s) => (
+                <View key={s.id} style={{ gap: 8 }}>
+                  <Text style={styles.sectionTitle}>{s.title}</Text>
+                  <Text style={styles.muted}>{s.subtitle}</Text>
+                  {s.works.map(renderWorkCard)}
+                </View>
+              ))
+            )}
+          </>
+        )}
+
+        {tab === 'authors' && (
+          selectedAuthor ? (
+            <View style={{ gap: 10 }}>
+              <TouchableOpacity style={styles.btnSecondary} onPress={() => setSelectedAuthor(null)}>
+                <Text style={styles.btnSecondaryText}>← All Authors</Text>
+              </TouchableOpacity>
+              <View style={styles.card}>
+                <Text style={styles.workTitle}>{selectedAuthor.author.name}</Text>
+                <Text style={styles.muted}>{selectedAuthor.author.lifespan} • {selectedAuthor.author.tradition}</Text>
+                <Text style={styles.bodyText}>{selectedAuthor.author.biography}</Text>
+                <View style={styles.row}>
+                  {['', 'Book', 'Sermon', 'Letter'].map((wt) => (
+                    <TouchableOpacity
+                      key={wt || 'all'}
+                      style={[styles.pill, authorTypeFilter === wt && styles.pillActive]}
+                      onPress={async () => {
+                        setAuthorTypeFilter(wt);
+                        setSelectedAuthor(await api.authorDetail(selectedAuthor.author.slug, wt || undefined));
+                      }}
+                    >
+                      <Text style={styles.pillText}>{wt ? `${wt}s` : 'All'}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+              {selectedAuthor.works.map(renderWorkCard)}
+            </View>
+          ) : (
+            <View style={{ gap: 10 }}>
+              {authors.map((a) => (
+                <TouchableOpacity
+                  key={a.id}
+                  style={styles.card}
+                  onPress={async () => {
+                    setAuthorTypeFilter('');
+                    setSelectedAuthor(await api.authorDetail(a.slug));
+                  }}
+                >
+                  <Text style={styles.workTitle}>{a.name}</Text>
+                  <Text style={styles.muted}>{a.lifespan} • {a.era_name} • {a.work_count} works</Text>
+                  <Text style={styles.bodyText}>{a.biography}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )
+        )}
+
+        {tab === 'library' && (
+          <View style={{ gap: 10 }}>
+            {!user ? (
+              <View style={styles.card}>
+                <Text style={styles.workTitle}>Sign In for Cloud Sync</Text>
+                <Text style={styles.muted}>Sign in on the Account tab to sync your library, reading position, and highlights with the Web app.</Text>
+              </View>
+            ) : (
+              <>
+                <Text style={styles.sectionTitle}>My Library ({library.length})</Text>
+                {library.map(renderWorkCard)}
+                {cart.items.length > 0 && (
+                  <View style={styles.card}>
+                    <Text style={styles.workTitle}>Cart ({cart.items.length}) — {cart.totalDisplay}</Text>
+                    <TouchableOpacity
+                      style={styles.btn}
+                      onPress={async () => {
+                        await api.checkout();
+                        await loadData();
+                        Alert.alert('Checked Out', 'Added to My Library!');
+                      }}
+                    >
+                      <Text style={styles.btnText}>Complete Checkout</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </>
+            )}
+          </View>
+        )}
+
+        {tab === 'account' && (
+          <View style={{ gap: 12 }}>
+            <View style={styles.card}>
+              <Text style={styles.workTitle}>Online API Server</Text>
+              <TextInput style={styles.input} value={apiUrl} onChangeText={setApiUrl} autoCapitalize="none" />
+              <TouchableOpacity
+                style={styles.btnSecondary}
+                onPress={() => {
+                  setApiBaseUrl(apiUrl.trim());
+                  loadData();
+                  Alert.alert('Saved', `API set to ${getApiBaseUrl()}`);
+                }}
+              >
+                <Text style={styles.btnSecondaryText}>Save & Reconnect</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.card}>
+              {user ? (
+                <>
+                  <Text style={styles.workTitle}>{user.full_name}</Text>
+                  <Text style={styles.muted}>{user.email}</Text>
+                  <TouchableOpacity
+                    style={[styles.btn, { backgroundColor: '#DC2626' }]}
+                    onPress={() => { setAuthToken(null); setUser(null); setLibrary([]); }}
+                  >
+                    <Text style={[styles.btnText, { color: '#FFFFFF' }]}>Sign Out</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <Text style={styles.workTitle}>Sign In (Demo: scholar@scriptorium.org)</Text>
+                  <TextInput style={styles.input} value={email} onChangeText={setEmail} autoCapitalize="none" />
+                  <TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry />
+                  <TouchableOpacity
+                    style={styles.btn}
+                    onPress={async () => {
+                      const res = await api.login(email.trim(), password);
+                      setAuthToken(res.token);
+                      setUser(res.user);
+                      Alert.alert('Signed In', `Welcome, ${res.user.full_name}!`);
+                    }}
+                  >
+                    <Text style={styles.btnText}>Sign In</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+            </View>
+          </View>
+        )}
+      </ScrollView>
+
+      <Modal visible={!!detail} animationType="slide" onRequestClose={() => setDetail(null)}>
+        <SafeAreaView style={styles.safe}>
+          <ScrollView style={{ padding: 16 }} contentContainerStyle={{ gap: 12 }}>
+            {detail && (
+              <>
+                <TouchableOpacity style={styles.btnSecondary} onPress={() => setDetail(null)}>
+                  <Text style={styles.btnSecondaryText}>← Back</Text>
+                </TouchableOpacity>
+                <Text style={styles.sectionTitle}>{detail.work.title}</Text>
+                <Text style={styles.muted}>{detail.work.author_name} • {detail.work.edition_name} • {detail.work.priceDisplay}</Text>
+                <Text style={styles.bodyText}>{detail.work.synopsis}</Text>
+
+                <View style={styles.row}>
+                  <TouchableOpacity style={styles.btn} onPress={() => setReaderOpen((o) => !o)}>
+                    <Text style={styles.btnText}>{readerOpen ? 'Hide Reader' : 'Read Online'}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.btnSecondary} onPress={() => openExternalReader(detail.work.id, 'pdf', 'Foxit / Adobe')}>
+                    <Text style={styles.btnSecondaryText}>Open PDF (Foxit/Adobe)</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.btnSecondary} onPress={() => openExternalReader(detail.work.id, 'epub', 'Aquile / Lithium')}>
+                    <Text style={styles.btnSecondaryText}>Open EPUB (Aquile/Lithium)</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {user && !detail.work.inLibrary && (
+                  <TouchableOpacity
+                    style={styles.btn}
+                    onPress={async () => {
+                      if (detail.work.isFree) await api.claimFree(detail.work.id);
+                      else await api.addToCart(detail.work.id);
+                      await loadData();
+                      await openWork(detail.work.id);
+                    }}
+                  >
+                    <Text style={styles.btnText}>{detail.work.isFree ? '+ Save to My Library' : `Add to Cart (${detail.work.priceDisplay})`}</Text>
+                  </TouchableOpacity>
+                )}
+
+                {readerOpen && (
+                  <View style={{ gap: 10 }}>
+                    <View style={styles.row}>
+                      {(['light', 'sepia', 'dark'] as const).map((t) => (
+                        <TouchableOpacity key={t} style={[styles.pill, readerTheme === t && styles.pillActive]} onPress={() => setReaderTheme(t)}>
+                          <Text style={styles.pillText}>{t.toUpperCase()}</Text>
+                        </TouchableOpacity>
+                      ))}
+                      <TouchableOpacity style={styles.pill} onPress={() => setFontSize((s) => Math.max(13, s - 2))}>
+                        <Text style={styles.pillText}>A-</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.pill} onPress={() => setFontSize((s) => Math.min(22, s + 2))}>
+                        <Text style={styles.pillText}>A+</Text>
+                      </TouchableOpacity>
+                    </View>
+
+                    {detail.chapters.map((c) => (
+                      <TouchableOpacity
+                        key={c.chapter_number}
+                        style={[styles.pill, chapterNum === c.chapter_number && styles.pillActive]}
+                        onPress={() => {
+                          setChapterNum(c.chapter_number);
+                          if (user) api.saveProgress(detail.work.id, c.chapter_number).catch(() => {});
+                        }}
+                      >
+                        <Text style={styles.pillText}>Ch. {c.chapter_number}: {c.title}</Text>
+                      </TouchableOpacity>
+                    ))}
+
+                    {detail.chapters.filter((c) => c.chapter_number === chapterNum).map((c) => (
+                      <View key={c.id} style={{ backgroundColor: readerColors.bg, padding: 16, borderRadius: 10 }}>
+                        <Text style={{ color: readerColors.fg, fontSize: fontSize + 2, fontWeight: '800', marginBottom: 8 }}>{c.title}</Text>
+                        <Text style={{ color: readerColors.fg, fontSize, lineHeight: fontSize * 1.55 }}>{c.content}</Text>
+                      </View>
+                    ))}
+
+                    {user && (
+                      <View style={styles.card}>
+                        <Text style={styles.workTitle}>Synced Study Notes ({notes.length})</Text>
+                        <TextInput style={styles.input} placeholder="Quoted passage..." placeholderTextColor="#94A3B8" value={quote} onChangeText={setQuote} />
+                        <TextInput style={styles.input} placeholder="Margin note..." placeholderTextColor="#94A3B8" value={noteText} onChangeText={setNoteText} />
+                        <TouchableOpacity
+                          style={styles.btn}
+                          onPress={async () => {
+                            if (!quote.trim() || !noteText.trim()) return;
+                            const created = await api.addNote(detail.work.id, chapterNum, quote, noteText);
+                            setNotes([created, ...notes]);
+                            setQuote('');
+                            setNoteText('');
+                          }}
+                        >
+                          <Text style={styles.btnText}>Save Synced Note</Text>
+                        </TouchableOpacity>
+                      </View>
+                    )}
+                  </View>
+                )}
+              </>
+            )}
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
+
+      <View style={styles.tabBar}>
+        {(['storefront', 'authors', 'library', 'account'] as const).map((t) => (
+          <TouchableOpacity key={t} style={[styles.tabItem, tab === t && styles.tabActive]} onPress={() => setTab(t)}>
+            <Text style={[styles.tabText, tab === t && styles.tabTextActive]}>{t.toUpperCase()}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: '#14171A' },
+  header: { backgroundColor: '#14171A', padding: 14, borderBottomWidth: 1, borderBottomColor: '#10B981', alignItems: 'center' },
+  brand: { color: '#FFFFFF', fontSize: 20, fontWeight: '900', letterSpacing: 3 },
+  sub: { color: '#A7F3D0', fontSize: 11, marginTop: 2 },
+  body: { flex: 1, backgroundColor: '#14171A' },
+  sectionTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
+  card: { backgroundColor: '#1B1F24', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#2A3038', gap: 6 },
+  spine: { height: 4, borderRadius: 4, marginBottom: 4 },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
+  searchRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  badge: { color: '#10B981', fontSize: 11, fontWeight: '800' },
+  price: { color: '#00E676', fontWeight: '800', fontSize: 13 },
+  workTitle: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  muted: { color: '#CBD5E1', fontSize: 12 },
+  bodyText: { color: '#E2E8F0', fontSize: 13, lineHeight: 19 },
+  input: { backgroundColor: '#14171A', borderWidth: 1, borderColor: '#2A3038', borderRadius: 8, padding: 10, color: '#FFFFFF' },
+  btn: { backgroundColor: '#10B981', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
+  btnText: { color: '#0B1410', fontWeight: '800', fontSize: 12 },
+  btnSecondary: { backgroundColor: '#1B1F24', borderWidth: 1, borderColor: '#2A3038', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8, alignItems: 'center' },
+  btnSecondaryText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
+  pill: { backgroundColor: '#14171A', borderWidth: 1, borderColor: '#2A3038', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  pillActive: { backgroundColor: '#10B981', borderColor: '#10B981' },
+  pillText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  tabBar: { flexDirection: 'row', backgroundColor: '#1B1F24', borderTopWidth: 1, borderColor: '#2A3038' },
+  tabItem: { flex: 1, paddingVertical: 12, alignItems: 'center' },
+  tabActive: { borderTopWidth: 3, borderTopColor: '#00E676' },
+  tabText: { color: '#94A3B8', fontSize: 11, fontWeight: '800' },
+  tabTextActive: { color: '#FFFFFF' },
+});

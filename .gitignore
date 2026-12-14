@@ -1,0 +1,19 @@
+# Node
+node_modules/
+dist/
+.expo/
+web-build/
+
+# Python
+__pycache__/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+.venv/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
