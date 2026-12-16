@@ -253,6 +253,7 @@ def seed_database() -> None:
                 "author": "john-owen",
                 "era": "puritan",
                 "work_type": "Sermon",
+                "sermon_visibility": "Private",
                 "scripture_refs": "Romans 8:14-16, Galatians 4:6",
                 "topics": "Adoption, Spirit of Adoption, Unseen Manuscripts",
                 "synopsis": "Newly transcribed student notebook from Owen's 1654 Oxford evening lectures on the Spirit of adoption.",
@@ -267,6 +268,52 @@ def seed_database() -> None:
                 "cover_accent": "#14532D",
                 "chapters": [
                     ("Lecture I: The Witness of the Spirit with Our Spirit", "Romans 8:16", "The Spirit does not merely leave us to deduce our adoption from dry syllogisms, but shines upon His own graces within the soul so that we cry, Abba, Father."),
+                ],
+            },
+            {
+                "slug": "sibbes-private-sermon-psalm-42",
+                "title": "Private Chamber Sermon: Why Art Thou Cast Down, O My Soul?",
+                "author": "richard-sibbes",
+                "era": "puritan",
+                "work_type": "Sermon",
+                "sermon_visibility": "Private",
+                "scripture_refs": "Psalm 42:5-11",
+                "topics": "Spiritual Depression, Private Devotion, Hope",
+                "synopsis": "A private pastoral exhortation delivered in a household chamber on answering spiritual despondency with gospel hope.",
+                "edition_name": "Public Domain Private Sermon Edition",
+                "is_free": 1,
+                "price_cents": 0,
+                "is_featured": 0,
+                "is_unseen": 0,
+                "translator_notes": None,
+                "manuscript_source": "Cambridge Household Notebook (1633)",
+                "published_year": "1633",
+                "cover_accent": "#5C4033",
+                "chapters": [
+                    ("Hope Thou in God", "Psalm 42:5", "We must chide our own souls gently and reason them out of darkness into the light of God's countenance."),
+                ],
+            },
+            {
+                "slug": "codex-athous-patristic-manuscript",
+                "title": "Critical Manuscript: Athos Florilegium on the Nicene Creed",
+                "author": "athanasius",
+                "era": "patristic",
+                "work_type": "Manuscript",
+                "sermon_visibility": "Public",
+                "scripture_refs": "John 1:1, Colossians 1:15-17",
+                "topics": "Nicene Creed, Patristic Manuscripts, Christology",
+                "synopsis": "Diplomatic transcription and apparatus of a 9th-century parchment florilegium preserving Nicene excerpts.",
+                "edition_name": "Paid Critical Manuscript Edition",
+                "is_free": 0,
+                "price_cents": 1250,
+                "is_featured": 1,
+                "is_unseen": 1,
+                "translator_notes": "Includes folio plates, paleographic apparatus, and Greek-English facing notes.",
+                "manuscript_source": "Mount Athos Codex Gr. 44 (9th Century)",
+                "published_year": "325 AD (Codex 9th C.)",
+                "cover_accent": "#78350F",
+                "chapters": [
+                    ("Folio 1r: Light of Light, True God of True God", "John 1:1; Colossians 1:15", "The Fathers at Nicaea guarded the mystery of the Son's eternal generation from the Father's own essence."),
                 ],
             },
             {
@@ -297,10 +344,10 @@ def seed_database() -> None:
             cur = conn.execute(
                 """
                 INSERT INTO works (
-                    slug, title, author_id, era_id, work_type, scripture_refs, topics,
+                    slug, title, author_id, era_id, work_type, sermon_visibility, scripture_refs, topics,
                     synopsis, edition_name, is_free, price_cents, is_featured, is_unseen,
                     translator_notes, manuscript_source, published_year, cover_accent
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     w["slug"],
@@ -308,6 +355,7 @@ def seed_database() -> None:
                     author_ids[w["author"]],
                     era_ids[w["era"]],
                     w["work_type"],
+                    w.get("sermon_visibility", "Public"),
                     w["scripture_refs"],
                     w["topics"],
                     w["synopsis"],

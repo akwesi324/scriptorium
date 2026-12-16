@@ -54,7 +54,8 @@ def init_db() -> None:
                 title TEXT NOT NULL,
                 author_id INTEGER NOT NULL REFERENCES authors(id),
                 era_id INTEGER NOT NULL REFERENCES eras(id),
-                work_type TEXT NOT NULL, -- 'Book', 'Sermon', 'Letter'
+                work_type TEXT NOT NULL, -- 'Book', 'Sermon', 'Letter', 'Manuscript'
+                sermon_visibility TEXT NOT NULL DEFAULT 'Public', -- 'Public' | 'Private'
                 scripture_refs TEXT NOT NULL,
                 topics TEXT NOT NULL,
                 synopsis TEXT NOT NULL,

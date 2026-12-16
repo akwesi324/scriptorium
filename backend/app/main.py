@@ -77,6 +77,7 @@ def _format_work(row, owned_ids: set[int]) -> dict:
     d["priceDisplay"] = "Free" if d["isFree"] else f"${d['priceCents'] / 100:.2f}"
     d["isFeatured"] = bool(d.pop("is_featured"))
     d["isUnseen"] = bool(d.pop("is_unseen"))
+    d["sermonVisibility"] = d.pop("sermon_visibility", "Public")
     d["inLibrary"] = d["id"] in owned_ids
     d["formats"] = ["Online Reader", "PDF", "EPUB"]
     return d
