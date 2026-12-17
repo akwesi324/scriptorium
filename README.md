@@ -38,3 +38,5 @@ npm start
 ```
 
 Demo Scholar account: `scholar@scriptorium.org` / `grace1517`
+
+© 2026 MaskedOps. All rights reserved.

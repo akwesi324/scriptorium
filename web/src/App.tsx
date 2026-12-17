@@ -408,6 +408,8 @@ export default function App() {
         )}
       </main>
 
+      <footer className="site-footer">&copy; 2026 MaskedOps. All rights reserved.</footer>
+
       {detail && (
         <div className="modal-backdrop" onClick={() => setDetail(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>

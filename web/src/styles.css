@@ -180,3 +180,4 @@ body {
   font-family: system-ui, sans-serif;
   font-size: 13px;
 }
+.site-footer { padding: 20px 24px; text-align: center; color: var(--muted); font-family: system-ui, sans-serif; font-size: 13px; }

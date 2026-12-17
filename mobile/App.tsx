@@ -302,6 +302,7 @@ export default function App() {
             </View>
           </View>
         )}
+        <Text style={[styles.muted, { textAlign: 'center' }]}>© 2026 MaskedOps. All rights reserved.</Text>
       </ScrollView>
 
       <Modal visible={!!detail} animationType="slide" onRequestClose={() => setDetail(null)}>
