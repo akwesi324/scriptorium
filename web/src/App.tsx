@@ -408,7 +408,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="site-footer">&copy; 2026 MaskedOps. All rights reserved.</footer>
+      <footer className="site-footer"><img src="/black-ninja.svg" alt="" width={37} height={40} />&copy; 2026 MaskedOps. All rights reserved.</footer>
 
       {detail && (
         <div className="modal-backdrop" onClick={() => setDetail(null)}>

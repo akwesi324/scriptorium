@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
+  Image,
   Linking,
   Modal,
   SafeAreaView,
@@ -302,7 +303,10 @@ export default function App() {
             </View>
           </View>
         )}
-        <Text style={[styles.muted, { textAlign: 'center' }]}>© 2026 MaskedOps. All rights reserved.</Text>
+        <View style={{ alignItems: 'center', gap: 6 }}>
+          <Image source={require('./assets/black-ninja.png')} style={{ width: 37, height: 40 }} accessible={false} />
+          <Text style={styles.muted}>© 2026 MaskedOps. All rights reserved.</Text>
+        </View>
       </ScrollView>
 
       <Modal visible={!!detail} animationType="slide" onRequestClose={() => setDetail(null)}>

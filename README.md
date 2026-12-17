@@ -39,4 +39,4 @@ npm start
 
 Demo Scholar account: `scholar@scriptorium.org` / `grace1517`
 
-© 2026 MaskedOps. All rights reserved.
+<img src="web/public/black-ninja.svg" alt="" width="44" align="middle"> © 2026 MaskedOps. All rights reserved.
