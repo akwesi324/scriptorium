@@ -1,4 +1,9 @@
+/* Three gradients. Each one moves through shades of a single colour and is never mixed with the others.
+   Oxblood: header, sermons. Gold: buttons, letters. Verdigris: books, footer. */
 :root {
+  --oxblood: linear-gradient(135deg, #2b070d 0%, #5e1420 52%, #93283a 100%);
+  --gold: linear-gradient(135deg, #fbeccb 0%, #e3bd78 55%, #c4943f 100%);
+  --verdigris: linear-gradient(135deg, #0a2b26 0%, #17564b 52%, #2e8573 100%);
   --bg: #f8f5ef;
   --card: #ffffff;
   --border: #e5dec9;
@@ -6,7 +11,6 @@
   --accent: #b45309;
   --text: #1c1917;
   --muted: #57534e;
-  --btn-grad: linear-gradient(135deg, #f7e7ce 0%, #dfbe8f 60%, #c89f68 100%);
   --btn-text: #1a120e;
 }
 
@@ -18,7 +22,6 @@ body.dark {
   --accent: #e6c9a2;      /* Warm Champagne Gold */
   --text: #faf3e8;        /* Cream / Champagne White */
   --muted: #d1bfa9;       /* Warm Latte */
-  --btn-grad: linear-gradient(135deg, #f7e7ce 0%, #dfbe8f 60%, #c89f68 100%);
   --btn-text: #1a120e;
 }
 
@@ -30,7 +33,7 @@ body {
 }
 
 .topbar {
-  background: linear-gradient(135deg, #160f0b 0%, #261b15 65%, #3b281d 100%);
+  background: var(--oxblood);
   color: #f7e7ce;
   padding: 16px 24px;
   display: flex;
@@ -40,7 +43,7 @@ body {
   border-bottom: 1px solid rgba(247, 231, 206, 0.25);
 }
 .topbar h1 { font-size: 26px; letter-spacing: 3px; font-weight: 900; color: #f7e7ce; }
-.topbar p { font-size: 12px; color: #d8c0a0; font-family: system-ui, sans-serif; }
+.topbar p { font-size: 12px; color: #f0d9c4; font-family: system-ui, sans-serif; }
 
 .navbar {
   background: var(--card);
@@ -64,7 +67,7 @@ body {
   cursor: pointer;
 }
 .nav-btn.active {
-  background: var(--btn-grad);
+  background: var(--gold);
   color: var(--btn-text);
   border-color: transparent;
 }
@@ -127,6 +130,9 @@ body {
   background: rgba(247, 231, 206, 0.14);
   color: var(--primary);
 }
+.type-book, .type-manuscript { background: var(--verdigris); color: #fff; }
+.type-sermon { background: var(--oxblood); color: #fff; }
+.type-letter { background: var(--gold); color: var(--btn-text); }
 .badge.unseen { background: rgba(230, 201, 162, 0.22); color: var(--accent); }
 .price { font-weight: 800; color: var(--primary); font-family: system-ui, sans-serif; }
 
@@ -138,7 +144,7 @@ body {
   font-size: 13px;
   font-family: system-ui, sans-serif;
   cursor: pointer;
-  background: var(--btn-grad);
+  background: var(--gold);
   color: var(--btn-text);
   text-decoration: none;
   display: inline-block;
@@ -180,4 +186,4 @@ body {
   font-family: system-ui, sans-serif;
   font-size: 13px;
 }
-.site-footer { padding: 20px 24px; text-align: center; color: var(--muted); font-family: system-ui, sans-serif; font-size: 13px; }
+.site-footer { padding: 20px 24px; text-align: center; background: var(--verdigris); color: #fff; font-family: system-ui, sans-serif; font-size: 13px; }

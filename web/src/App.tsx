@@ -137,9 +137,9 @@ export default function App() {
 
   const renderWorkCard = (w: Work) => (
     <div className="card" key={w.id}>
-      <div className="book-spine" style={{ background: w.cover_accent }} />
+      <div className={`book-spine type-${w.work_type.toLowerCase()}`} />
       <div className="row-between">
-        <span className="badge">{w.work_type}</span>
+        <span className={`badge type-${w.work_type.toLowerCase()}`}>{w.work_type}</span>
         {w.isUnseen && <span className="badge unseen">Unseen Manuscript</span>}
         <span className="price">{w.priceDisplay}</span>
       </div>

@@ -87,7 +87,7 @@ export default function App() {
 
   const renderWorkCard = (w: Work) => (
     <TouchableOpacity key={w.id} style={styles.card} onPress={() => openWork(w.id)}>
-      <View style={[styles.spine, { backgroundColor: w.cover_accent }]} />
+      <View style={[styles.spine, typeGradient(w.work_type)]} />
       <View style={styles.rowBetween}>
         <Text style={styles.badge}>{w.work_type}{w.isUnseen ? ' • Unseen' : ''}</Text>
         <Text style={styles.price}>{w.priceDisplay}</Text>
@@ -194,7 +194,7 @@ export default function App() {
                         setSelectedAuthor(await api.authorDetail(selectedAuthor.author.slug, wt || undefined));
                       }}
                     >
-                      <Text style={styles.pillText}>{wt ? `${wt}s` : 'All'}</Text>
+                      <Text style={[styles.pillText, authorTypeFilter === wt && styles.pillTextActive]}>{wt ? `${wt}s` : 'All'}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -275,7 +275,7 @@ export default function App() {
                   <Text style={styles.workTitle}>{user.full_name}</Text>
                   <Text style={styles.muted}>{user.email}</Text>
                   <TouchableOpacity
-                    style={[styles.btn, { backgroundColor: '#DC2626' }]}
+                    style={[styles.btn, { backgroundColor: '#DC2626', backgroundImage: 'none' }]}
                     onPress={() => { setAuthToken(null); setUser(null); setLibrary([]); }}
                   >
                     <Text style={[styles.btnText, { color: '#FFFFFF' }]}>Sign Out</Text>
@@ -348,7 +348,7 @@ export default function App() {
                     <View style={styles.row}>
                       {(['light', 'sepia', 'dark'] as const).map((t) => (
                         <TouchableOpacity key={t} style={[styles.pill, readerTheme === t && styles.pillActive]} onPress={() => setReaderTheme(t)}>
-                          <Text style={styles.pillText}>{t.toUpperCase()}</Text>
+                          <Text style={[styles.pillText, readerTheme === t && styles.pillTextActive]}>{t.toUpperCase()}</Text>
                         </TouchableOpacity>
                       ))}
                       <TouchableOpacity style={styles.pill} onPress={() => setFontSize((s) => Math.max(13, s - 2))}>
@@ -368,7 +368,7 @@ export default function App() {
                           if (user) api.saveProgress(detail.work.id, c.chapter_number).catch(() => {});
                         }}
                       >
-                        <Text style={styles.pillText}>Ch. {c.chapter_number}: {c.title}</Text>
+                        <Text style={[styles.pillText, chapterNum === c.chapter_number && styles.pillTextActive]}>Ch. {c.chapter_number}: {c.title}</Text>
                       </TouchableOpacity>
                     ))}
 
@@ -417,16 +417,26 @@ export default function App() {
   );
 }
 
+// Three gradients, matching the website. Each moves through shades of one colour and is never mixed with the others.
+// The solid colour underneath shows on any device that cannot draw the gradient.
+const gradients = {
+  oxblood: { backgroundColor: '#5E1420', backgroundImage: 'linear-gradient(135deg, #2B070D 0%, #5E1420 52%, #93283A 100%)' },
+  gold: { backgroundColor: '#E3BD78', backgroundImage: 'linear-gradient(135deg, #FBECCB 0%, #E3BD78 55%, #C4943F 100%)' },
+  verdigris: { backgroundColor: '#17564B', backgroundImage: 'linear-gradient(135deg, #0A2B26 0%, #17564B 52%, #2E8573 100%)' },
+};
+const typeGradient = (type: string) =>
+  type === 'Sermon' ? gradients.oxblood : type === 'Letter' ? gradients.gold : gradients.verdigris;
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#1A120E' },
-  header: { backgroundColor: '#1A120E', padding: 14, borderBottomWidth: 1, borderBottomColor: '#DFBE8F', alignItems: 'center' },
+  header: { ...gradients.oxblood, padding: 14, borderBottomWidth: 1, borderBottomColor: '#DFBE8F', alignItems: 'center' },
   brand: { color: '#F7E7CE', fontSize: 20, fontWeight: '900', letterSpacing: 3 },
-  sub: { color: '#D1BFA9', fontSize: 11, marginTop: 2 },
+  sub: { color: '#F0D9C4', fontSize: 11, marginTop: 2 },
   body: { flex: 1, backgroundColor: '#1A120E' },
   sectionTitle: { color: '#F7E7CE', fontSize: 18, fontWeight: '800' },
   groupHeader: { color: '#E6C9A2', fontSize: 14, fontWeight: '800', marginTop: 6, marginBottom: 2 },
   card: { backgroundColor: '#261B15', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#3E2D23', gap: 6 },
-  spine: { height: 4, borderRadius: 4, marginBottom: 4 },
+  spine: { height: 6, borderRadius: 4, marginBottom: 4 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   searchRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
@@ -436,12 +446,13 @@ const styles = StyleSheet.create({
   muted: { color: '#D1BFA9', fontSize: 12 },
   bodyText: { color: '#EFE4D4', fontSize: 13, lineHeight: 19 },
   input: { backgroundColor: '#1A120E', borderWidth: 1, borderColor: '#3E2D23', borderRadius: 8, padding: 10, color: '#FAF3E8' },
-  btn: { backgroundColor: '#DFBE8F', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
+  btn: { ...gradients.gold, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
   btnText: { color: '#1A120E', fontWeight: '800', fontSize: 12 },
   btnSecondary: { backgroundColor: '#261B15', borderWidth: 1, borderColor: '#3E2D23', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8, alignItems: 'center' },
   btnSecondaryText: { color: '#F7E7CE', fontWeight: '700', fontSize: 12 },
   pill: { backgroundColor: '#1A120E', borderWidth: 1, borderColor: '#3E2D23', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
-  pillActive: { backgroundColor: '#DFBE8F', borderColor: '#DFBE8F' },
+  pillActive: { ...gradients.gold, borderColor: '#E3BD78' },
+  pillTextActive: { color: '#1A120E' },
   pillText: { color: '#FAF3E8', fontSize: 11, fontWeight: '700' },
   tabBar: { flexDirection: 'row', backgroundColor: '#261B15', borderTopWidth: 1, borderColor: '#3E2D23' },
   tabItem: { flex: 1, paddingVertical: 12, alignItems: 'center' },
