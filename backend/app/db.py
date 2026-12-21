@@ -1,8 +1,16 @@
 import os
 import sqlite3
+import tempfile
 from contextlib import contextmanager
 
-DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "scriptorium.db")
+# On a host with no lasting disk (Vercel), the catalogue is rebuilt on start and accounts are switched off,
+# because anything a reader saved on the server would be lost. Readers' shelves live in their browser instead.
+HOSTED = os.environ.get("SCRIPTORIUM_HOSTED") == "1"
+DB_PATH = os.environ.get(
+    "SCRIPTORIUM_DB",
+    os.path.join(tempfile.gettempdir(), "scriptorium.db") if HOSTED
+    else os.path.join(os.path.dirname(os.path.dirname(__file__)), "scriptorium.db"),
+)
 
 
 def get_connection() -> sqlite3.Connection:

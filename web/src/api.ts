@@ -1,6 +1,7 @@
-import { Author, Era, Shelf, StudyNote, User, Work, WorkDetailResponse } from './types';
+import { Author, Chapter, Era, Shelf, StudyNote, User, Work, WorkDetailResponse } from './types';
 
-let baseUrl = 'http://localhost:8090';
+// Hosted, the API shares the site's address. In development it is a separate server.
+let baseUrl = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8090' : '');
 let token: string | null = localStorage.getItem('scriptorium_token');
 
 export function getApiBaseUrl() {
@@ -44,6 +45,8 @@ export const api = {
     }),
   me: () => req<User>('/api/auth/me'),
 
+  config: () => req<{ accounts: boolean }>('/api/config'),
+  works: () => req<Work[]>('/api/works'),
   storefront: () => req<{ shelves: Shelf[] }>('/api/storefront'),
   eras: () => req<Era[]>('/api/eras'),
   authors: (era?: string) => req<Author[]>(`/api/authors${era ? `?era=${encodeURIComponent(era)}` : ''}`),
@@ -51,9 +54,20 @@ export const api = {
     req<{ author: Author; works: Work[] }>(
       `/api/authors/${encodeURIComponent(slug)}${workType ? `?work_type=${encodeURIComponent(workType)}` : ''}`
     ),
-  workDetail: (id: number) => req<WorkDetailResponse>(`/api/works/${id}`),
+  /** Contents without the text; each chapter is fetched as it is opened. */
+  workDetail: (id: number) => req<WorkDetailResponse>(`/api/works/${id}?text=false`),
+  chapter: (id: number, n: number) => req<Chapter>(`/api/works/${id}/chapters/${n}`),
   search: (q: string) => req<{ query: string; total: number; results: Work[] }>(`/api/search?q=${encodeURIComponent(q)}`),
-  downloadUrl: (id: number, format: 'pdf' | 'epub') => `${baseUrl}/api/works/${id}/download?format=${format}`,
+  /** Fetched rather than linked, so a signed-in reader's purchase is recognised. */
+  download: async (id: number, slug: string, format: 'pdf' | 'epub') => {
+    const res = await fetch(`${baseUrl}/api/works/${id}/download?format=${format}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    if (!res.ok) throw new Error('The download did not start. Please try again.');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = `${slug}.${format}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  },
 
   library: () => req<Work[]>('/api/library'),
   claimFree: (id: number) => req(`/api/library/${id}/claim`, { method: 'POST' }),
@@ -64,7 +78,7 @@ export const api = {
   wishlist: () => req<Work[]>('/api/wishlist'),
   addToWishlist: (id: number) => req(`/api/wishlist/${id}`, { method: 'POST' }),
 
-  getProgress: (id: number) => req<{ chapter_number: number; scroll_pct: number }>(`/api/reader/${id}/progress`),
+  getProgress: (id: number) => req<{ chapter_number: number; scroll_pct: number; updated_at: string | null }>(`/api/reader/${id}/progress`),
   saveProgress: (id: number, chapter_number: number, scroll_pct = 0) =>
     req(`/api/reader/${id}/progress`, {
       method: 'PUT',

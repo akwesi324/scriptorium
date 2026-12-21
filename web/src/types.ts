@@ -31,7 +31,7 @@ export interface Work {
   era_id: number;
   era_name: string;
   era_slug: string;
-  work_type: 'Book' | 'Sermon' | 'Letter';
+  work_type: 'Book' | 'Sermon' | 'Letter' | 'Manuscript' | 'Novel';
   scripture_refs: string;
   topics: string;
   synopsis: string;
@@ -44,6 +44,7 @@ export interface Work {
   inLibrary: boolean;
   translator_notes: string | null;
   manuscript_source: string | null;
+  content_note?: string | null;
   published_year: string;
   cover_accent: string;
   formats: string[];

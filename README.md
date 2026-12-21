@@ -10,9 +10,20 @@ An **online-only** cross-platform web and mobile digital bookstore and theologic
   - Real on-the-fly **PDF** (`%PDF-1.4`) and **EPUB** (`application/epub+zip`) export for external readers (**Foxit PDF Reader**, **Adobe Acrobat Reader**, **Aquile Reader**, **Lithium**)
   - Cloud-synced user accounts, **My Library**, Cart/Checkout, Wishlist, reading progress, and highlights/margin notes
 - **`web/` (React + Vite + TypeScript)**:
-  - Storefront shelves, Authors Index (filtered by Books, Sermons, Letters), Unseen & Newly Digitized Works portal, Online Reader (Light / Sepia / Dark + font size + synced notes), and PDF/EPUB export
+  - Library with real page addresses, search by verse, author or theme, author pages, and a full-page reader (three papers, five text sizes, arrow keys, notes from selected text)
+  - Without an account, a reader's shelf, place and notes are kept in their own browser
+- **`backend/books/`**: complete modern novels, one Markdown file per chapter. Add a folder with a `book.json` to publish another
 - **`mobile/` (React Native + Expo + TypeScript)**:
   - Full mobile parity with cloud-synced library, online reader, and external reader handoff (`Linking.openURL`)
+
+## Hosted site (Vercel)
+
+`vercel.json` serves `web/dist` and runs the API from `api/index.py` with `SCRIPTORIUM_HOSTED=1`. That mode:
+
+- rebuilds the catalogue on start and turns accounts, cart and checkout off, because Vercel has no lasting disk
+- leaves out works that name manuscripts or shelfmarks nobody has verified
+
+Pushing to `master` deploys it.
 
 ## Running Locally
 
@@ -39,4 +50,4 @@ npm start
 
 Demo Scholar account: `scholar@scriptorium.org` / `grace1517`
 
-<img src="web/public/black-ninja.svg" alt="" width="44" align="middle"> © 2026 MaskedOps. All rights reserved.
+<img src="web/public/black-ninja.svg" alt="" width="44" align="middle"> © Masked Group 2026. All rights reserved.

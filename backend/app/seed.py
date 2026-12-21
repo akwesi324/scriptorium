@@ -1,6 +1,6 @@
 import hashlib
 from datetime import datetime, timezone
-from .db import db_session
+from .db import HOSTED, db_session
 
 
 def hash_password(password: str) -> str:
@@ -340,6 +340,10 @@ def seed_database() -> None:
             },
         ]
 
+        if HOSTED:
+            # These name manuscripts and shelfmarks that have not been checked, so they are not shown to the public.
+            works_data = [w for w in works_data if not w["is_unseen"] and w.get("sermon_visibility") != "Private"]
+
         for w in works_data:
             cur = conn.execute(
                 """
@@ -384,6 +388,9 @@ def seed_database() -> None:
                 "INSERT INTO works_fts (work_id, title, author_name, scripture_refs, topics, synopsis, body_text) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (wid, w["title"], author_name, w["scripture_refs"], w["topics"], w["synopsis"], " ".join(body_parts)),
             )
+
+        if HOSTED:
+            return
 
         # 4. Demo user account (works across both Web and Mobile)
         cur = conn.execute(

@@ -1,0 +1,267 @@
+{
+  "slug": "the-ash-ledger",
+  "title": "The Ash Ledger",
+  "author": "A Ghost Writer",
+  "kind": "stories",
+  "cover": "ledger",
+  "genre": "Dark thriller",
+  "blurb": [
+    "There were six of them at university in Cluj, and they built a company together on the house Irina Dragan's grandmother left her. When the prosecutors came, the other five decided one of them would carry it. They chose her.",
+    "They forged her name. They burned the evidence. Upstairs in the burning house, Irina's six-year-old daughter was asleep. In court, every one of them swore Irina lit the match.",
+    "Six years in a Romanian prison taught her to fight, and how every system breaks. Now she is out, and she has a ledger with five names in it. From the Black Sea to the Carpathians, she is going to take everything they have. And then she is going to take them."
+  ],
+  "note": "This is an ultra dark thriller with no comfort in it. It includes the death of a child in a fire, graphic and prolonged violence, torture and killing, prison violence, suicide, grief and revenge. The hacking in it is fiction and is not a guide to anything.",
+  "chapters": [
+    {
+      "n": 1,
+      "pov": "Irina",
+      "title": "The Cake"
+    },
+    {
+      "n": 2,
+      "pov": "Irina",
+      "title": "Four in the Morning"
+    },
+    {
+      "n": 3,
+      "pov": "Irina",
+      "title": "Ana"
+    },
+    {
+      "n": 4,
+      "pov": "Irina",
+      "title": "The Laptop"
+    },
+    {
+      "n": 5,
+      "pov": "Irina",
+      "title": "Signatures"
+    },
+    {
+      "n": 6,
+      "pov": "Irina",
+      "title": "Counsel"
+    },
+    {
+      "n": 7,
+      "pov": "Irina",
+      "title": "Witnesses"
+    },
+    {
+      "n": 8,
+      "pov": "Irina",
+      "title": "Eighteen Years"
+    },
+    {
+      "n": 9,
+      "pov": "Irina",
+      "title": "Laundry"
+    },
+    {
+      "n": 10,
+      "pov": "Irina",
+      "title": "Lena"
+    },
+    {
+      "n": 11,
+      "pov": "Irina",
+      "title": "Sim"
+    },
+    {
+      "n": 12,
+      "pov": "Irina",
+      "title": "The Journalist"
+    },
+    {
+      "n": 13,
+      "pov": "Irina",
+      "title": "Retrial"
+    },
+    {
+      "n": 14,
+      "pov": "Them",
+      "title": "Five Chairs"
+    },
+    {
+      "n": 15,
+      "pov": "Them",
+      "title": "Cinnamon"
+    },
+    {
+      "n": 16,
+      "pov": "Them",
+      "title": "Madame Alfred Carrière"
+    },
+    {
+      "n": 17,
+      "pov": "Irina",
+      "title": "Kaliakra"
+    },
+    {
+      "n": 18,
+      "pov": "Irina",
+      "title": "The Jetty"
+    },
+    {
+      "n": 19,
+      "pov": "Them",
+      "title": "The Memory Card"
+    },
+    {
+      "n": 20,
+      "pov": "Them",
+      "title": "Thirty Days"
+    },
+    {
+      "n": 21,
+      "pov": "Them",
+      "title": "Sixty-Four Characters"
+    },
+    {
+      "n": 22,
+      "pov": "Irina",
+      "title": "The Sparrow"
+    },
+    {
+      "n": 23,
+      "pov": "Them",
+      "title": "October the 20th"
+    },
+    {
+      "n": 24,
+      "pov": "Irina",
+      "title": "The Shaft"
+    },
+    {
+      "n": 25,
+      "pov": "Them",
+      "title": "Page Four Hundred"
+    },
+    {
+      "n": 26,
+      "pov": "Irina",
+      "title": "Still Time"
+    },
+    {
+      "n": 27,
+      "pov": "Them",
+      "title": "Six Strangers"
+    },
+    {
+      "n": 28,
+      "pov": "Irina",
+      "title": "Breb"
+    },
+    {
+      "n": 29,
+      "pov": "Them",
+      "title": "The Ravine"
+    },
+    {
+      "n": 30,
+      "pov": "Them",
+      "title": "03:52"
+    },
+    {
+      "n": 31,
+      "pov": "Irina",
+      "title": "What the Mountains Lend"
+    },
+    {
+      "n": 32,
+      "pov": "Them",
+      "title": "The Lawyer Who Kept the Proof"
+    },
+    {
+      "n": 33,
+      "pov": "Them",
+      "title": "The Carousel Horse"
+    },
+    {
+      "n": 34,
+      "pov": "Them",
+      "title": "Strada Rara Neagră"
+    },
+    {
+      "n": 35,
+      "pov": "Irina",
+      "title": "Thirty Years in the Dark"
+    },
+    {
+      "n": 36,
+      "pov": "Them",
+      "title": "Cold"
+    },
+    {
+      "n": 37,
+      "pov": "Irina",
+      "title": "Lidia's Cord"
+    },
+    {
+      "n": 38,
+      "pov": "Them",
+      "title": "Reserved"
+    },
+    {
+      "n": 39,
+      "pov": "Them",
+      "title": "Snagov"
+    },
+    {
+      "n": 40,
+      "pov": "Irina",
+      "title": "Somewhere With Sheep"
+    },
+    {
+      "n": 41,
+      "pov": "Irina",
+      "title": "Hala Gąsienicowa"
+    },
+    {
+      "n": 42,
+      "pov": "Them",
+      "title": "Over the Pass"
+    },
+    {
+      "n": 43,
+      "pov": "Them",
+      "title": "What Did She Wish For"
+    },
+    {
+      "n": 44,
+      "pov": "Them",
+      "title": "Exhumation"
+    },
+    {
+      "n": 45,
+      "pov": "Irina",
+      "title": "The Wish"
+    },
+    {
+      "n": 46,
+      "pov": "Irina",
+      "title": "Kościelec"
+    },
+    {
+      "n": 47,
+      "pov": "Irina",
+      "title": "Closing Speech"
+    },
+    {
+      "n": 48,
+      "pov": "Irina",
+      "title": "The Lighthouse"
+    },
+    {
+      "n": 49,
+      "pov": "Irina",
+      "title": "The Grandmother of Florești"
+    },
+    {
+      "n": 50,
+      "pov": "Irina",
+      "title": "Days"
+    }
+  ],
+  "complete": true
+}

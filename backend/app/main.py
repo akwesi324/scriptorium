@@ -7,8 +7,9 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from .db import db_session, init_db
+from .db import HOSTED, db_session, init_db
 from .exporters import generate_epub_bytes, generate_pdf_bytes
+from .novels import seed_novels
 from .seed import hash_password, seed_database
 
 
@@ -16,6 +17,7 @@ from .seed import hash_password, seed_database
 async def lifespan(_: FastAPI):
     init_db()
     seed_database()
+    seed_novels()
     yield
 
 
@@ -28,7 +30,6 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -55,6 +56,8 @@ def get_optional_user(authorization: Optional[str] = Header(default=None)):
 
 
 def require_user(user=Depends(get_optional_user)):
+    if HOSTED:
+        raise HTTPException(status_code=404, detail="Accounts are not available on this site.")
     if not user:
         raise HTTPException(status_code=401, detail="Sign in required for online library sync.")
     return user
@@ -79,7 +82,9 @@ def _format_work(row, owned_ids: set[int]) -> dict:
     d["isUnseen"] = bool(d.pop("is_unseen"))
     d["sermonVisibility"] = d.pop("sermon_visibility", "Public")
     d["inLibrary"] = d["id"] in owned_ids
-    d["formats"] = ["Online Reader", "PDF", "EPUB"]
+    d["formats"] = ["Online Reader"] if d["work_type"] == "Novel" else ["Online Reader", "PDF", "EPUB"]
+    if HOSTED:
+        d["manuscript_source"] = None
     return d
 
 
@@ -93,6 +98,11 @@ def _owned_work_ids(conn, user) -> set[int]:
 # ---------------------------------------------------------------------------
 # DTOs
 # ---------------------------------------------------------------------------
+def accounts_enabled():
+    if HOSTED:
+        raise HTTPException(status_code=404, detail="Accounts are not available on this site.")
+
+
 class RegisterDto(BaseModel):
     email: str
     full_name: str = Field(min_length=1, max_length=120)
@@ -123,7 +133,12 @@ def health():
     return {"status": "ok", "service": "scriptorium", "mode": "online-only"}
 
 
-@app.post("/api/auth/register")
+@app.get("/api/config")
+def config():
+    return {"accounts": not HOSTED}
+
+
+@app.post("/api/auth/register", dependencies=[Depends(accounts_enabled)])
 def register(dto: RegisterDto):
     email = dto.email.strip().lower()
     now = datetime.now(timezone.utc).isoformat()
@@ -143,7 +158,7 @@ def register(dto: RegisterDto):
         }
 
 
-@app.post("/api/auth/login")
+@app.post("/api/auth/login", dependencies=[Depends(accounts_enabled)])
 def login(dto: LoginDto):
     email = dto.email.strip().lower()
     now = datetime.now(timezone.utc).isoformat()
@@ -198,6 +213,12 @@ def storefront(user=Depends(get_optional_user)):
                     "subtitle": "Books, treatises, letters, and sermons from Oxford, Cambridge & Scotland",
                     "works": [w for w in all_works if w["era_slug"] in ("puritan", "scottish")],
                 },
+                {
+                    "id": "fiction",
+                    "title": "New Fiction",
+                    "subtitle": "Contemporary novels, published here in full",
+                    "works": [w for w in all_works if w["era_slug"] == "fiction"],
+                },
             ]
         }
 
@@ -222,7 +243,7 @@ def get_authors(era: Optional[str] = None):
             sql += " WHERE e.slug = ?"
             params.append(era)
         sql += " ORDER BY a.name"
-        return [dict(r) for r in conn.execute(sql, params).fetchall()]
+        return [dict(r) for r in conn.execute(sql, params).fetchall() if r["work_count"]]
 
 
 @app.get("/api/authors/{slug}")
@@ -276,7 +297,7 @@ def list_works(
 
 
 @app.get("/api/works/{work_id}")
-def get_work_detail(work_id: int, user=Depends(get_optional_user)):
+def get_work_detail(work_id: int, text: bool = True, user=Depends(get_optional_user)):
     with db_session() as conn:
         row = conn.execute(_work_select_sql() + " WHERE w.id = ?", (work_id,)).fetchone()
         if not row:
@@ -294,7 +315,29 @@ def get_work_detail(work_id: int, user=Depends(get_optional_user)):
         can_read_full = work["isFree"] or work["inLibrary"]
         toc = [{"chapter_number": c["chapter_number"], "title": c["title"], "scripture_anchor": c["scripture_anchor"]} for c in chapters]
         visible_chapters = chapters if can_read_full else chapters[:1]
+        if not text:  # A novel runs to about a megabyte, so callers can ask for the contents page alone.
+            visible_chapters = [{**c, "content": ""} for c in visible_chapters]
         return {"work": work, "canReadFull": can_read_full, "toc": toc, "chapters": visible_chapters}
+
+
+@app.get("/api/works/{work_id}/chapters/{number}")
+def get_chapter(work_id: int, number: int, user=Depends(get_optional_user)):
+    with db_session() as conn:
+        row = conn.execute(
+            """
+            SELECT c.id, c.chapter_number, c.title, c.scripture_anchor, c.content, w.is_free
+            FROM chapters c JOIN works w ON w.id = c.work_id
+            WHERE c.work_id = ? AND c.chapter_number = ?
+            """,
+            (work_id, number),
+        ).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Chapter not found.")
+        if not row["is_free"] and number != 1 and work_id not in _owned_work_ids(conn, user):
+            raise HTTPException(status_code=403, detail="This part belongs to the full edition.")
+        chapter = dict(row)
+        chapter.pop("is_free")
+        return chapter
 
 
 @app.get("/api/search")
@@ -323,11 +366,15 @@ def search_works(q: str = Query(default="", min_length=1), user=Depends(get_opti
 # PDF & EPUB Downloads (for Foxit, Adobe, Aquile Reader, Lithium)
 # ---------------------------------------------------------------------------
 @app.get("/api/works/{work_id}/download")
-def download_work(work_id: int, format: str = Query(default="pdf", pattern="^(pdf|epub)$")):
+def download_work(work_id: int, format: str = Query(default="pdf", pattern="^(pdf|epub)$"), user=Depends(get_optional_user)):
     with db_session() as conn:
         row = conn.execute(_work_select_sql() + " WHERE w.id = ?", (work_id,)).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail="Work not found.")
+        if row["work_type"] == "Novel":
+            raise HTTPException(status_code=403, detail="This novel can be read online only.")
+        if not row["is_free"] and work_id not in _owned_work_ids(conn, user):
+            raise HTTPException(status_code=403, detail="Buy this edition to download it. The first chapter is free to read online.")
         chapters = [
             dict(c)
             for c in conn.execute(
