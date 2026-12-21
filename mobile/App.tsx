@@ -305,7 +305,7 @@ export default function App() {
         )}
         <View style={{ alignItems: 'center', gap: 6 }}>
           <Image source={require('./assets/black-ninja.png')} style={{ width: 37, height: 40 }} accessible={false} />
-          <Text style={styles.muted}>© 2026 MaskedOps. All rights reserved.</Text>
+          <Text style={styles.muted}>© 2026 Masked Group. All rights reserved.</Text>
         </View>
       </ScrollView>
 
