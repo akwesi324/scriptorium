@@ -202,6 +202,7 @@ dd a { display: inline-flex; align-items: center; min-height: 44px; }
   .hero-novels { display: block; }
   .hero-novels p { margin-bottom: 14px; font: 500 24px/1.2 var(--serif); }
   .hero-novels div { display: flex; gap: 24px; }
+  .hero-novels a { text-decoration: none; }
   .hero-novels .cover.big { width: 196px; height: 290px; padding: 32px 18px 24px 34px; }
   .hero-novels .cover.big .cover-title { font-size: 25px; }
   .hero-novels a:hover .cover { translate: 0 -4px; }
