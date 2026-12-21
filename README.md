@@ -23,7 +23,7 @@ An **online-only** cross-platform web and mobile digital bookstore and theologic
 - rebuilds the catalogue on start and turns accounts, cart and checkout off, because Vercel has no lasting disk
 - leaves out works that name manuscripts or shelfmarks nobody has verified
 
-Pushing to `master` deploys it.
+It is live at https://scriptorium-alpha.vercel.app. Release with `vercel deploy --prod`, from a folder linked to the `scriptorium` project.
 
 ## Running Locally
 
