@@ -76,7 +76,6 @@ main:focus, h1:focus { outline: 0; }
 
 .hero { background: linear-gradient(170deg, var(--oxblood), var(--oxblood-deep)); color: #fbf0dc; }
 .hero .wrap { padding-block: clamp(40px, 7vw, 84px); }
-.hero-novels { display: none; }
 .hero h1 { max-width: 17ch; font-size: clamp(40px, 7vw, 74px); }
 .hero h1 + p { max-width: 46ch; margin: 18px 0 28px; font-size: 21px; }
 .search { display: flex; align-items: center; gap: 8px; max-width: 640px; padding: 6px 6px 6px 16px; border: 1px solid var(--field); border-radius: 8px; background: #fffdf8; color: #211a14; }
@@ -88,6 +87,22 @@ main:focus, h1:focus { outline: 0; }
 .try { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; margin-top: 14px; }
 .try a { display: inline-flex; align-items: center; min-height: 44px; }
 .hero .try a { color: #f3d8a5; }
+
+/* The reading desk: the book lies open in the light, with Augustine's words standing behind it. */
+.hero { position: relative; min-height: min(880px, calc(100svh - 70px)); display: grid; align-items: start; overflow: hidden; background: radial-gradient(58% 62% at 70% 66%, #b5622b, #6d2316 46%, #2a0b0c 88%); }
+.hero::before { content: ''; position: absolute; left: 70%; bottom: 8%; width: 76vw; height: 110%; translate: -50% 0; clip-path: polygon(40% 100%, 60% 100%, 100% 0, 0 0); background: linear-gradient(#ffd99105, #ffd9913d); filter: blur(26px); pointer-events: none; }
+.hero .tolle { position: absolute; right: 4vw; top: 1%; max-width: none; text-align: right; white-space: pre; font: 500 min(18vw, 34svh)/0.74 var(--serif); letter-spacing: -0.045em; color: #e8a45c; }
+.hero .open-book { position: absolute; left: 70%; bottom: -19%; width: min(104svh, 72vw); aspect-ratio: 1; translate: -50% 0; }
+.hero .wrap { position: relative; width: 100%; padding-block: clamp(34px, 6svh, 70px) 40px; }
+.hero h1 { max-width: 15ch; font-size: clamp(40px, 5.4vw, 74px); }
+.hero h1 + p { max-width: 38ch; }
+.hero .search { max-width: 500px; }
+.hero .gloss { max-width: 40ch; margin-top: 34px; font: 400 20px/1.4 var(--serif); color: #f6dcae; }
+.novels { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; margin-bottom: 48px; }
+.novels .pair { display: flex; gap: 24px; } .novels a { text-decoration: none; }
+.novels .cover.big { width: 172px; height: 254px; padding: 28px 16px 22px 30px; } .novels .cover.big .cover-title { font-size: 23px; } .novels a:hover .cover { translate: 0 -4px; }
+@media (max-width: 860px) { .hero { min-height: 0; padding-bottom: 82vw; } .hero .open-book { left: 50%; bottom: -16vw; width: 112vw; } .hero .tolle { right: 4vw; top: auto; bottom: 46vw; font-size: 27vw; } .hero .wrap { padding-bottom: 20px; } .hero::before { left: 50%; } }
+@media (max-width: 460px) { .novels .pair { gap: 14px; } .novels .cover.big { width: 42vw; height: 62vw; } }
 
 /* Books */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -198,14 +213,6 @@ dd a { display: inline-flex; align-items: center; min-height: 44px; }
 .add-note { position: fixed; z-index: 30; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--gold); color: var(--gold-ink); font-weight: 700; translate: -50% 0; box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.5); }
 
 @media (min-width: 1100px) {
-  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; }
-  .hero-novels { display: block; }
-  .hero-novels p { margin-bottom: 14px; font: 500 24px/1.2 var(--serif); }
-  .hero-novels div { display: flex; gap: 24px; }
-  .hero-novels a { text-decoration: none; }
-  .hero-novels .cover.big { width: 196px; height: 290px; padding: 32px 18px 24px 34px; }
-  .hero-novels .cover.big .cover-title { font-size: 25px; }
-  .hero-novels a:hover .cover { translate: 0 -4px; }
   .reader:has(.notes-panel) main { margin-right: 400px; }
 }
 @media (max-width: 760px) {

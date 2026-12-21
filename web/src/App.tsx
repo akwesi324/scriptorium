@@ -1,3 +1,4 @@
+import Stage from './Stage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { api, getAuthToken, setAuthToken } from './api';
@@ -268,6 +269,8 @@ function Home({ works, search }: { works: Work[]; search: ReactNode }) {
   return (
     <>
       <section className="hero">
+        <p className="tolle" aria-hidden="true">{'tolle,\nlege'}</p>
+        <Stage className="open-book" />
         <div className="wrap">
           <div>
           <h1>Read the Church Fathers and the Puritans</h1>
@@ -275,15 +278,16 @@ function Home({ works, search }: { works: Work[]; search: ReactNode }) {
           {search}
           <p className="try">Try {TRY.map((t) => <a key={t} href={`#/search/${encodeURIComponent(t)}`}>{t}</a>)}</p>
           </div>
-          {novels.length > 0 && (
-            <aside className="hero-novels" aria-label="New fiction">
-              <p>New fiction</p>
-              <div>{novels.map((w) => <a key={w.id} href={`#/work/${w.id}`} aria-label={`${w.title}, by ${w.author_name}`}><Cover work={w} big /></a>)}</div>
-            </aside>
-          )}
+          <p className="gloss"><i>Tolle, lege.</i> &ldquo;Take up and read.&rdquo; Augustine heard a child singing it over a garden wall.</p>
         </div>
       </section>
       <div className="wrap page">
+        {novels.length > 0 && (
+          <aside className="novels" aria-label="New fiction">
+            <div><h2>New fiction</h2><p className="muted">Two complete novels by A Ghost Writer.</p></div>
+            <div className="pair">{novels.map((w) => <a key={w.id} href={`#/work/${w.id}`} aria-label={`${w.title}, by ${w.author_name}`}><Cover work={w} big /></a>)}</div>
+          </aside>
+        )}
         {reading && last && (
           <a className="resume" href={`#/read/${reading.id}/${last.chapter}`}>
             <Cover work={reading} />
