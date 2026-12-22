@@ -98,11 +98,7 @@ main:focus, h1:focus { outline: 0; }
 .hero h1 + p { max-width: 38ch; }
 .hero .search { max-width: 500px; }
 .hero .gloss { max-width: 40ch; margin-top: 34px; font: 400 20px/1.4 var(--serif); color: #f6dcae; }
-.novels { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; margin-bottom: 48px; }
-.novels .pair { display: flex; gap: 24px; } .novels a { text-decoration: none; }
-.novels .cover.big { width: 172px; height: 254px; padding: 28px 16px 22px 30px; } .novels .cover.big .cover-title { font-size: 23px; } .novels a:hover .cover { translate: 0 -4px; }
 @media (max-width: 860px) { .hero { min-height: 0; padding-bottom: 82vw; } .hero .open-book { left: 50%; bottom: -16vw; width: 112vw; } .hero .tolle { right: 4vw; top: auto; bottom: 46vw; font-size: 27vw; } .hero .wrap { padding-bottom: 20px; } .hero::before { left: 50%; } }
-@media (max-width: 460px) { .novels .pair { gap: 14px; } .novels .cover.big { width: 42vw; height: 62vw; } }
 
 /* Books */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -31,7 +31,6 @@ const ERAS: [string, string, string][] = [
   ['patristic', 'The Church Fathers', '100 to 451 AD, in Greek and Latin'],
   ['puritan', 'The English Puritans', '1558 to 1689, from pulpit and study'],
   ['scottish', 'The Scottish Covenanters', '1560 to 1700, much of it from exile'],
-  ['fiction', 'New fiction', 'Modern novels, published here in full'],
 ];
 const TYPES = ['Book', 'Sermon', 'Letter', 'Manuscript', 'Novel'];
 /** Novels have chapters. The old texts here are selections, so theirs are parts. */
@@ -263,7 +262,6 @@ function Home({ works, search }: { works: Work[]; search: ReactNode }) {
   const [type, setType] = useState('');
   const types = TYPES.filter((t) => works.some((w) => w.work_type === t));
   const shown = works.filter((w) => !type || w.work_type === type);
-  const novels = works.filter((w) => w.work_type === 'Novel').slice(0, 2);
   const last = shelf.latest();
   const reading = last && works.find((w) => w.id === last.id);
   return (
@@ -282,12 +280,6 @@ function Home({ works, search }: { works: Work[]; search: ReactNode }) {
         </div>
       </section>
       <div className="wrap page">
-        {novels.length > 0 && (
-          <aside className="novels" aria-label="New fiction">
-            <div><h2>New fiction</h2><p className="muted">Two complete novels by A Ghost Writer.</p></div>
-            <div className="pair">{novels.map((w) => <a key={w.id} href={`#/work/${w.id}`} aria-label={`${w.title}, by ${w.author_name}`}><Cover work={w} big /></a>)}</div>
-          </aside>
-        )}
         {reading && last && (
           <a className="resume" href={`#/read/${reading.id}/${last.chapter}`}>
             <Cover work={reading} />

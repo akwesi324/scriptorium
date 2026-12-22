@@ -9,7 +9,6 @@ from pydantic import BaseModel, Field
 
 from .db import HOSTED, db_session, init_db
 from .exporters import generate_epub_bytes, generate_pdf_bytes
-from .novels import seed_novels
 from .seed import hash_password, seed_database
 
 
@@ -17,7 +16,6 @@ from .seed import hash_password, seed_database
 async def lifespan(_: FastAPI):
     init_db()
     seed_database()
-    seed_novels()
     yield
 
 
@@ -212,12 +210,6 @@ def storefront(user=Depends(get_optional_user)):
                     "title": "Puritan & Covenanter Classics",
                     "subtitle": "Books, treatises, letters, and sermons from Oxford, Cambridge & Scotland",
                     "works": [w for w in all_works if w["era_slug"] in ("puritan", "scottish")],
-                },
-                {
-                    "id": "fiction",
-                    "title": "New Fiction",
-                    "subtitle": "Contemporary novels, published here in full",
-                    "works": [w for w in all_works if w["era_slug"] == "fiction"],
                 },
             ]
         }

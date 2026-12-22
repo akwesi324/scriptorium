@@ -12,7 +12,6 @@ An **online-only** cross-platform web and mobile digital bookstore and theologic
 - **`web/` (React + Vite + TypeScript)**:
   - Library with real page addresses, search by verse, author or theme, author pages, and a full-page reader (three papers, five text sizes, arrow keys, notes from selected text)
   - Without an account, a reader's shelf, place and notes are kept in their own browser
-- **`backend/books/`**: complete modern novels, one Markdown file per chapter. Add a folder with a `book.json` to publish another
 - **`mobile/` (React Native + Expo + TypeScript)**:
   - Full mobile parity with cloud-synced library, online reader, and external reader handoff (`Linking.openURL`)
 
