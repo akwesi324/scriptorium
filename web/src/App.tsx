@@ -1,3 +1,4 @@
+import { startGuide } from './masked-guide';
 import Stage from './Stage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
@@ -137,6 +138,19 @@ export default function App() {
 
   useEffect(() => { load().then(loadUser); }, [load, loadUser]);
 
+  // Masked Group starting guide: once per account on this device, after signing in. The Guide link reopens it.
+  const guide = useCallback((force = false) => {
+    if (!user) return;
+    startGuide({ id: `scriptorium:${user.id}`, accent: '#17564b', force, steps: [
+      { title: `Welcome, ${user.full_name}`, body: 'Scriptorium is a reading room for the Church Fathers and the Puritans. Your shelf and the works you own now travel with your account.' },
+      { title: 'The library', body: 'Browse every work, or search by title, author or Scripture passage.', target: 'header.top nav a[href="#/"]' },
+      { title: 'Authors', body: 'Meet the writers, from the early Church to the Puritans, and see everything each one wrote.', target: 'header.top nav a[href="#/authors"]' },
+      { title: 'My shelf', body: 'Works you save or start reading wait here, with your place kept.', target: 'header.top nav a[href="#/shelf"]' },
+      { title: 'Your account', body: 'Your account and sign out. The Guide link next to it opens this again.', target: 'header.top a[href="#/account"]' },
+    ] });
+  }, [user]);
+  useEffect(() => { const t = setTimeout(() => guide(), 700); return () => clearTimeout(t); }, [guide]);
+
   // Tell screen readers and the tab title that the page changed, since no real page load happens.
   useEffect(() => {
     const work = works?.find((w) => w.id === Number(arg));
@@ -203,6 +217,7 @@ export default function App() {
           <div className="top-end">
             {accounts && user && cart.items.length > 0 && <a className="quiet-link" href="#/cart">Cart ({cart.items.length})</a>}
             {accounts && <a className="quiet-link" href="#/account">{user ? user.full_name : 'Sign in'}</a>}
+            {user && <button type="button" className="quiet-link" data-guide-replay onClick={() => guide(true)}>Guide</button>}
             <button type="button" className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Use light colours' : 'Use dark colours'}>
               <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
             </button>

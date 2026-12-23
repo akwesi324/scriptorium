@@ -240,3 +240,4 @@ dd a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; }
 }
+button.quiet-link { background: none; border: 0; padding: 0 6px; min-height: 44px; font: inherit; cursor: pointer; }
