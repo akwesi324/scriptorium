@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { StartingGuide, showStartingGuide } from './src/components/StartingGuide';
 import { api, getApiBaseUrl, setApiBaseUrl, setAuthToken } from './src/api';
 import { Author, Shelf, StudyNote, User, Work, WorkDetailResponse } from './src/types';
 
@@ -275,6 +276,9 @@ export default function App() {
                 <>
                   <Text style={styles.workTitle}>{user.full_name}</Text>
                   <Text style={styles.muted}>{user.email}</Text>
+                  <TouchableOpacity style={[styles.btn, { marginVertical: 8 }]} onPress={showStartingGuide} accessibilityRole="button">
+                    <Text style={styles.btnText}>Starting guide</Text>
+                  </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.btn, { backgroundColor: '#DC2626', backgroundImage: 'none' }]}
                     onPress={() => { setAuthToken(null); setUser(null); setLibrary([]); }}
@@ -410,6 +414,13 @@ export default function App() {
         </SafeAreaView>
       </Modal>
 
+      <StartingGuide id={user ? `scriptorium:${user.id}` : null} accent="#E3BD78" onAccent="#1A120E" steps={[
+        { title: `Welcome, ${user?.full_name ?? ''}`, body: 'Scriptorium is a reading room for the Church Fathers and the Puritans. Your library and reading place now travel with your account.' },
+        { title: 'Storefront', body: 'Browse every work. The first part of each is free to read.' },
+        { title: 'Authors', body: 'From the early Church to the Puritans: each writer and everything they wrote.' },
+        { title: 'Library', body: 'The works you own or have started, with your place kept.' },
+        { title: 'Account', body: 'Sign out here, or open this guide again.' },
+      ]} />
       <View style={styles.tabBar}>
         {(['storefront', 'authors', 'library', 'account'] as const).map((t) => (
           <TouchableOpacity key={t} style={[styles.tabItem, tab === t && styles.tabActive]} onPress={() => setTab(t)}>
